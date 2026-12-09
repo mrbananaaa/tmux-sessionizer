@@ -18,7 +18,7 @@
       system: let
         pkgs = import nixpkgs {
           inherit system;
-          overlays = [go-overlay];
+          overlays = [go-overlay.overlays.default];
         };
       in {
         default = pkgs.mkShell {
