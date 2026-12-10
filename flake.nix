@@ -14,6 +14,49 @@
     supportedSystems = ["x86_64-linux"]; # "aarch64-linux" ...
     forEachSystem = nixpkgs.lib.genAttrs supportedSystems;
   in {
+    packages = forEachSystem (
+      system: let
+        pkgs = import nixpkgs {
+          inherit system;
+          overlays = [go-overlay.overlays.default];
+        };
+
+        go = pkgs.go-bin.versions."1.27.4";
+
+        buildGoModule = pkgs.buildGoModule.override {
+          inherit go;
+        };
+      in {
+        default = buildGoModule {
+          pname = "tmux-sessionizer";
+          version = "0.1.0";
+          src = self;
+          vendorHash = pkgs.lib.fakeHash;
+
+          nativeBuildInputs = [
+            pkgs.makeWrapper
+          ];
+
+          postInstall = ''
+            wrapProgram $out/bin/tmux-sessionizer \
+              --prefix PATH : ${
+              pkgs.lib.makeBinPath [
+                pkgs.fzf
+                pkgs.tmux
+              ]
+            }
+          '';
+
+          meta = {
+            description = "A fuzzy tmux session switcher";
+            homepage = "https://github.com/mrbananaaa/tmux-sessionizer";
+            mainProgram = "tmux-sessionizer";
+            platforms = pkgs.lib.platforms.linux;
+          };
+        };
+      }
+    );
+
     devShells = forEachSystem (
       system: let
         pkgs = import nixpkgs {
