@@ -31,7 +31,7 @@
           pname = "tmux-sessionizer";
           version = "0.1.0";
           src = self;
-          vendorHash = pkgs.lib.fakeHash;
+          vendorHash = "sha256-dqsJcLpvGzwswoKOfhrcwceBR6EnY2SYyHMSDeYoq3g=";
 
           nativeBuildInputs = [
             pkgs.makeWrapper
